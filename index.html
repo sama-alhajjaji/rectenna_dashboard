@@ -1,0 +1,66 @@
+<!-- index.html — your live dashboard website -->
+<!DOCTYPE html>
+<html><head>
+<title>Rectenna Dashboard</title>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+<style>
+  body{font-family:sans-serif;background:#0f1117;color:#fff;padding:24px;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0;}
+  .card{background:#1a1d27;border-radius:12px;padding:20px;}
+  .label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.05em;}
+  .value{font-size:32px;font-weight:500;margin:8px 0;}
+  .unit{font-size:14px;color:#888;}
+  .status{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;}
+  .on{background:#0f3d2e;color:#1D9E75;}
+  .off{background:#3d1010;color:#E24B4A;}
+</style>
+</head><body>
+
+<h2>⚡ Rectenna Live Dashboard</h2>
+<p id="ts" style="color:#888">waiting...</p>
+
+<div class="grid">
+  <div class="card"><div class="label">Voltage</div>
+    <div class="value" id="volt">--</div><div class="unit">mV</div></div>
+  <div class="card"><div class="label">Current</div>
+    <div class="value" id="curr">--</div><div class="unit">µA</div></div>
+  <div class="card"><div class="label">Power</div>
+    <div class="value" id="powr">--</div><div class="unit">nW</div></div>
+  <div class="card"><div class="label">Signal strength</div>
+    <div class="value" id="sig" style="font-size:20px">--</div></div>
+  <div class="card"><div class="label">Joule Thief</div>
+    <div style="margin-top:12px"><span class="status off" id="jt">OFF</span></div></div>
+  <div class="card"><div class="label">Battery charging</div>
+    <div style="margin-top:12px"><span class="status off" id="bat">NO</span></div></div>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBEQCath8zg2qPssxoQAZ5ZmB1h1kyxeFE",
+  authDomain: "signalsaver-1.firebaseapp.com",
+  databaseURL: "https://signalsaver-1-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "signalsaver-1",
+  storageBucket: "signalsaver-1.firebasestorage.app",
+  messagingSenderId: "688960682064",
+  appId: "1:688960682064:web:205f97088ee7753d8df955"
+};
+firebase.initializeApp(firebaseConfig);
+const liveRef = firebase.database().ref('/live');
+
+liveRef.on('value', snap => {
+  const d = snap.val(); if (!d) return;
+  document.getElementById('volt').textContent = d.voltage_mv?.toFixed(2) ?? '--';
+  document.getElementById('curr').textContent = d.current_ua?.toFixed(4) ?? '--';
+  document.getElementById('powr').textContent = d.power_nw?.toFixed(4) ?? '--';
+  document.getElementById('sig').textContent = d.signal_strength ?? '--';
+  document.getElementById('ts').textContent = 'Last update: ' + d.timestamp;
+  const jt = document.getElementById('jt');
+  jt.textContent = d.joule_thief_on ? 'ON' : 'OFF';
+  jt.className = 'status ' + (d.joule_thief_on ? 'on' : 'off');
+  const bat = document.getElementById('bat');
+  bat.textContent = d.battery_charging ? 'YES' : 'NO';
+  bat.className = 'status ' + (d.battery_charging ? 'on' : 'off');
+});
+</script>
+</body></html>
